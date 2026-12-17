@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Maré Mansa — uma pescaria</title>
+<meta name="description" content="Maré Mansa — jogo de pesca relaxante: lance a linha, fisgue no momento certo e complete o álbum do lago. Feito para jogar no navegador e no itch.io.">
+<meta name="theme-color" content="#0b141c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23E8B23D'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%238A5A1A' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=49">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="hudcol hudleft">
+    <div class="hudrow" id="hudRes">
+    <div class="chip" id="lvlChip" title="Nível do pescador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.7 5.9 21l1.4-6.8L2.2 9.6l6.9-.8z"/></svg><span id="lvlHud">Nv. 1</span><span id="lvlBarOuter"><span id="lvlBarInner" style="width:0%"></span></span></div>
+    <div class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="#E8B23D" stroke="#8A5A1A" stroke-width="2"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="#8A5A1A" stroke-width="2"/></svg><span id="coins">0</span></div>
+    <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c2.5-3.6 6-5.6 9.8-5.6 2.6 0 4.2 2.1 5.2 5.6-1 3.5-2.6 5.6-5.2 5.6-3.8 0-7.3-2-9.8-5.6z"/><path d="M6.5 12L3 8.8M6.5 12L3 15.2"/><circle cx="17.5" cy="10.8" r="0.5" fill="currentColor"/></svg><span id="tot">0</span></div>
+    <div class="chip" id="locChip">🏠 Lagoa</div>
+    </div>
+    <div class="hudrow" id="hudMeta">
+    <div class="chip meta" id="weatherChip">🌞</div>
+    </div>
+  </div>
+  <div class="hudcol">
+    <button class="iconbtn" id="btnJournal" data-i18n-title="hud.journal" title="Diário do Pescador"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a2 2 0 012 2V19a1.5 1.5 0 01-1.5 1.5H6.5A1.5 1.5 0 015 19z"/><path d="M9 4.5V20.5"/><path d="M12.5 9h3M12.5 12.5h3M12.5 16h3"/></svg><span class="badge hidden" id="journalBadge">0</span></button>
+    <button class="iconbtn" id="btnShop" data-i18n-title="hud.shop" title="Barraca do Zé"><svg viewBox="0 0 24 24"><path d="M4 9.5L5.6 4.5h12.8L20 9.5c0 1.5-1.2 2.6-2.6 2.6-1.5 0-2.6-1.1-2.6-2.6 0 1.5-1.2 2.6-2.7 2.6-1.4 0-2.6-1.1-2.6-2.6 0 1.5-1.2 2.6-2.7 2.6C5.2 12.1 4 11 4 9.5z"/><path d="M6 13.8V20h12v-6.2"/><path d="M10 20v-4.2h4V20"/></svg></button>
+    <button class="iconbtn" id="btnAlbum" data-i18n-title="hud.album" title="Álbum do lago"><svg viewBox="0 0 24 24"><path d="M4 5.4C6.2 4.4 9 4.5 12 6c3-1.5 5.8-1.6 8-.6V19c-2.2-1-5-1-8 .6-3-1.6-5.8-1.6-8-.6z"/><path d="M12 6v13.6"/></svg></button>
+    <button class="iconbtn" id="btnHelp" data-i18n-title="hud.help" title="Como jogar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.3c.3-1.5 1.4-2.3 2.6-2.3 1.5 0 2.7 1 2.7 2.4 0 2.2-2.7 2.3-2.7 4.2"/><circle cx="12.2" cy="16.9" r="0.7" fill="currentColor" stroke="none"/></svg></button>
+    <button class="iconbtn" id="btnFull" data-i18n-title="hud.full" title="Tela cheia (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="iconbtn" id="btnSettings" data-i18n-title="hud.settings" title="Ajustes de som e música"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
+  </div>
+</div>
+<div id="xpBarWrap" style="display:none"><div id="xpChip">Lv. <span id="xpLv">1</span></div><div id="xpBarOuter"><div id="xpBarInner" style="width:0%"></div></div></div>
+<div id="comboBadge">COMBO x<span id="comboVal">1</span></div>
+<div id="perkPanel"></div>
+<div id="goldenWarn"></div>
+<div id="msg"></div><div id="hint"></div>
+<div id="levelNotif"><h3 id="levelTitle"></h3><p id="levelDesc"></p><div id="levelUnlock" style="font-size:12.5px;color:var(--accent);margin-top:6px;font-weight:600"></div></div>
+<div id="achNotif"><span id="achText"></span></div>
+<div id="toast"></div>
+
+<button id="btnGiveUp" data-i18n-title="hud.giveup" title="Cortar a linha e perder o peixe">
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  <span data-i18n="hud.cutline">Cortar linha</span>
+</button>
+
+<div id="dockLeft">
+  <button class="dockbtn" id="btnBucket" data-i18n-title="hud.bucket" title="Balde de peixes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.5 7.5h15l-1.4 11.2a1.6 1.6 0 01-1.6 1.4H7.5a1.6 1.6 0 01-1.6-1.4z"/>
+      <path d="M3 7.5h18"/>
+      <path d="M8.5 7.5c0-2.8 1.6-4.5 3.5-4.5s3.5 1.7 3.5 4.5"/>
+    </svg>
+    <span class="dockcount hidden" id="bucketCount">0</span>
+  </button>
+  <button class="dockbtn" id="btnBag" data-i18n-title="hud.bag" title="Bolsa de equipamentos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9.5a2 2 0 012-2h12a2 2 0 012 2V19a2 2 0 01-2 2H6a2 2 0 01-2-2z"/>
+      <path d="M8.5 7.5V6a2.5 2.5 0 015 0v1.5"/>
+      <path d="M4 13h16"/>
+    </svg>
+  </button>
+</div>
+
+<div id="fight"><div id="fightTitle">Na linha: algo pequeno...</div><div class="frow"><span class="flabel" data-i18n="fight.line">LINHA</span><div class="bar tension"><div class="fill" id="tenFill" style="width:10%"></div></div></div><div class="frow"><span class="flabel" data-i18n="fight.cap">CAPTURA</span><div class="bar"><div class="fill" id="capFill" style="width:12%"></div></div></div><div id="fishmood" data-i18n="fight.calm">ACALMADO</div></div>
+<div id="cardWrap"><div id="card"><span class="tag" data-i18n="card.tag">REGISTRO DE CAPTURA</span><canvas id="cardFish" width="600" height="240"></canvas><h2 id="cardName">Lambari</h2><div id="cardStars"></div><div class="statrow"><div class="stat"><div class="k" data-i18n="card.weight">PESO</div><div class="v" id="cardWt">0,3 kg</div></div><div class="stat"><div class="k" data-i18n="card.value">VALOR</div><div class="v" id="cardVal">+ 4</div></div></div><div id="cardRecord" data-i18n="card.record">Novo recorde da espécie!</div><p id="cardDesc"></p><button class="bigbtn" id="btnKeep" data-i18n="card.keep">Guardar no álbum</button></div></div>
+
+<div class="drawer" id="journal">
+  <header><h2 id="journalTitle">📔 <span data-i18n="journal.title">Diário do Pescador</span></h2><button class="xbtn" data-close="journal"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="drawer-tabs" id="journalTabs">
+    <button data-tab="journey" class="on" data-i18n="journal.journey">Jornada</button>
+    <button data-tab="quests" data-i18n="journal.quests">Missões</button>
+    <button data-tab="contracts" data-i18n="journal.contracts">Contratos</button>
+    <button data-tab="rods" data-i18n="journal.rods">Varas</button>
+    <button data-tab="season" data-i18n="journal.season">Temporada</button>
+    <button data-tab="rank" data-i18n="journal.rank">Progresso</button>
+  </div>
+  <div class="body" id="journalBody"></div>
+</div>
+
+<div class="drawer" id="bucket">
+  <header><h2><svg class="htic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7.5h15l-1.4 11.2a1.6 1.6 0 01-1.6 1.4H7.5a1.6 1.6 0 01-1.6-1.4z"/><path d="M3 7.5h18"/><path d="M8.5 7.5c0-2.8 1.6-4.5 3.5-4.5s3.5 1.7 3.5 4.5"/></svg> <span data-i18n="bucket.title">Balde de peixes</span></h2><button class="xbtn" data-close="bucket"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="body" id="bucketBody"></div>
+</div>
+
+<div class="drawer" id="bag">
+  <header><h2><svg class="htic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5a2 2 0 012-2h12a2 2 0 012 2V19a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M8.5 7.5V6a2.5 2.5 0 015 0v1.5"/><path d="M4 13h16"/></svg> <span data-i18n="bag.title">Bolsa de equipamentos</span></h2><button class="xbtn" data-close="bag"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="drawer-tabs" id="bagTabs">
+    <button data-tab="rods" class="on" data-i18n="bag.rods">Varas</button>
+    <button data-tab="baits" data-i18n="bag.baits">Iscas</button>
+    <button data-tab="quick" data-i18n="bag.quick">Atalhos</button>
+  </div>
+  <div class="body" id="bagBody"></div>
+</div>
+
+<div class="drawer" id="shop"><header><h2 data-i18n="shop.title">Barraca do Zé</h2><button class="xbtn" data-close="shop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="drawer-tabs" id="shopTabs">
+<button data-tab="rods" class="on" data-i18n="shop.rods">Varas</button>
+<button data-tab="boats" data-i18n="shop.boats">Veículos</button>
+<button data-tab="scenarios" data-i18n="shop.scenarios">Cenários</button>
+<button data-tab="gear" data-i18n="shop.gear">Equipamento</button>
+<button data-tab="baits" data-i18n="shop.baits">Iscas</button>
+<button data-tab="style" data-i18n="shop.style">Visual</button>
+</div><div class="body" id="shopBody"></div></div>
+<div class="drawer" id="album"><header><h2 data-i18n="album.title">Álbum do Lago</h2><button class="xbtn" data-close="album"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="drawer-tabs" id="albumTabs">
+<button data-tab="species" class="on" data-i18n="album.species">Espécies</button>
+<button data-tab="trophies" data-i18n="album.trophies">Troféus</button>
+</div><div class="body" id="albumBody"></div></div>
+<div class="drawer" id="help"><header><h2 data-i18n="help.title">Como pescar</h2><button class="xbtn" data-close="help"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">
+<div class="helpstep"><div class="n">1</div><p data-i18n-html="help.1"><b>Segure e solte</b> para lançar a linha (ou use a barra de espaço). Águas distantes guardam peixes melhores.</p></div>
+<div class="helpstep"><div class="n">2</div><p data-i18n-html="help.2">Tremidas na boia são <b>mordidas falsas</b>. Espere ela <b>afundar de verdade</b> e clique rápido para fisgar.</p></div>
+<div class="helpstep"><div class="n">3</div><p data-i18n-html="help.3">Na briga: <b>segure</b> para recolher, <b>solte</b> para aliviar. Se a tensão estourar, a linha rompe. Use <b>Cortar linha</b> para desistir.</p></div>
+<div class="helpstep"><div class="n">4</div><p data-i18n-html="help.4">O lago muda com as horas: o <b>Dourado Imperial</b> só aparece na <b>hora dourada</b>.</p></div>
+<div class="helpstep"><div class="n">5</div><p data-i18n-html="help.5"><b>Isca é obrigatória:</b> cada fisgada gasta 1 e ela <b>re-isca sozinha</b>. Compre mais na Barraca quando acabar.</p></div>
+<div class="helpstep"><div class="n">6</div><p data-i18n-html="help.6">O tempo muda: vento afeta o lançamento, chuva acelera mordidas mas aumenta a tensão.</p></div>
+<div class="helpstep"><div class="n">7</div><p data-i18n-html="help.7">Compre <b>veículos</b> na loja para pescar em outros cenários — cada um tem espécies únicas.</p></div>
+<div class="helpstep"><div class="n">8</div><p data-i18n-html="help.8">O <b>Diário do Pescador</b> tem missões diárias, semanais, mensais e contratos do Zé. Complete para ganhar moedas, XP e <b>varas exclusivas</b>.</p></div>
+<div class="helpstep"><div class="n">9</div><p data-i18n-html="help.9">Use o <b>balde</b> (canto inferior esquerdo) e <b>VENDA</b> para receber as moedas — guardar não paga.</p></div>
+<div class="helpstep"><div class="n">10</div><p data-i18n-html="help.10">Sem <b>Radar de Cardume</b> as sombras não aparecem e a raridade não é revelada.</p></div>
+<div class="helpstep"><div class="n">11</div><p data-i18n-html="help.11">Objetivo: complete a <b>Jornada do Zé</b> (aba Jornada no Diário) até virar <b>LENDA DA MARÉ</b>.</p></div>
+<div class="helpstep"><div class="n">12</div><p data-i18n-html="help.12">Cada cenário exige um <b>veículo equipado</b>: Bicicleta, Carro, Canoa, Barco e Lancha. Compre e <b>EQUIPE</b> na aba <b>Veículos</b>.</p></div>
+<div class="helpstep"><div class="n">13</div><p data-i18n-html="help.13"></p></div>
+<div class="helpstep"><div class="n">14</div><p data-i18n-html="help.14"></p></div>
+</div></div>
+<div class="drawer" id="settings"><header><h2 data-i18n="set.title">Ajustes</h2><button class="xbtn" data-close="settings"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="body">
+<div class="setrow"><div><b data-i18n="set.sound">Sons do jogo</b><span data-i18n="set.soundSub">Efeitos, fisgadas e avisos</span></div><button class="settings-btn" id="setSound">Ligado</button></div>
+<div class="setrow"><div><b data-i18n="set.music">Música de fundo</b><span data-i18n="set.musicSub">Troca sozinha: dia, noite, mar e briga</span></div><button class="settings-btn" id="setMusic">Ligada</button></div>
+<div class="setrow col"><div><b data-i18n="set.vol">Volume da música</b><span id="musicVolLbl">50%</span></div><input type="range" id="musicVol" min="0" max="100" value="50" step="1"></div>
+</div></div>
+<div id="splash"><div id="splashCard"><h1>MARÉ MANSA</h1><svg class="wave" viewBox="0 0 150 14" fill="none"><path d="M2 8c8-8 16-8 24 0s16 8 24 0 16-8 24 0 16 8 24 0 16-8 24 0 16 8 24 0" stroke="#C4692B" stroke-width="3.4" stroke-linecap="round"/></svg><div class="sub" data-i18n-html="menu.sub">O Zé viajou e deixou o lago por sua conta.<br>Nas águas, só sombras. Na linha, a verdade.</div><div id="splashRules"><div><svg viewBox="0 0 24 24"><path d="M4 10v4h3l4.5 3.6V6.4L7 10z" fill="currentColor" stroke="none"/><path d="M14.5 9.5a4 4 0 010 5.2"/></svg><span data-i18n="menu.rule1">Segure pressionado e solte para lançar</span></div><div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.2" r="0.6" fill="currentColor"/></svg><span data-i18n="menu.rule2">Espere a boia afundar antes de fisgar</span></div><div><svg viewBox="0 0 24 24"><path d="M14 3.5v9.5a4 4 0 11-8 0v-2"/><path d="M6 11.6L4.2 10.4"/></svg><span data-i18n="menu.rule3">Segure para puxar, solte para aliviar a linha</span></div></div><div id="splashSave"></div><button id="btnStart">Começar a pescar</button><button id="btnNewGame" data-i18n="menu.newgame" style="display:none;background:transparent;border:2px solid var(--ink);color:var(--ink);font-size:14px;margin-top:8px;box-shadow:none;border-radius:14px;padding:10px 18px;font-weight:700;width:100%">Novo jogo (apaga o save)</button><div id="menuRow"><button id="btnMenuHelp" data-i18n="menu.help">Como jogar</button><button id="btnLang" data-i18n="menu.lang" title="Language / Idioma">Idioma</button><button id="btnSupport" data-i18n-title="menu.supportTitle" title="Apoie o jogo no itch.io"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.7S3.8 15.2 3.8 9.6C3.8 6.9 5.9 5 8.3 5c1.5 0 2.9.8 3.7 2 .8-1.2 2.2-2 3.7-2 2.4 0 4.5 1.9 4.5 4.6 0 5.6-8.2 11.1-8.2 11.1z"/></svg><span data-i18n="menu.support">Apoiar</span></button><div id="langMenu"><button id="optPt" data-lang="pt">Português (BR)</button><button id="optEn" data-lang="en">English (US)</button></div></div><div id="menuVer">Maré Mansa • itch.io</div></div></div>
+
+<div id="pauseOverlay"><div class="pcard"><h2 data-i18n="pause.title">Pausado</h2><p data-i18n="pause.sub">O jogo pausa sozinho quando a aba perde o foco (ideal pro itch.io).</p><button class="bigbtn" id="btnResume" data-i18n="pause.resume">Continuar</button><button class="bigbtn" id="btnPauseSettings" data-i18n="pause.settings" style="background:var(--paper2);color:var(--ink);font-size:15px;margin-top:8px">Ajustes</button><button class="bigbtn" id="btnPauseMenu" data-i18n="pause.menu" style="background:transparent;border:2px solid var(--ink);color:var(--ink);font-size:15px;margin-top:8px;box-shadow:none">Menu inicial</button><p data-i18n="pause.keys" style="margin-top:10px;font-size:12px">Atalhos: P/ESC pausa • M sons • N música • F tela cheia • Espaço pesca</p></div></div>
+<div id="verTag">Maré Mansa v4.6 • itch.io</div>
+<div id="fpsTag"></div>
+<noscript><p data-i18n="noscript" style="position:fixed;inset:auto 0 0 0;padding:12px;background:#F8F1E1;text-align:center">Ative o JavaScript para jogar Maré Mansa.</p></noscript>
+
+
+<script defer src="js/00-utils.js?v=49"></script>
+<script defer src="js/15-i18n.js?v=49"></script>
+<script defer src="js/01-audio.js?v=49"></script>
+<script defer src="js/02-progression.js?v=49"></script>
+<script defer src="js/03-world.js?v=49"></script>
+<script defer src="js/04-quests.js?v=49"></script>
+<script defer src="js/05-state-data.js?v=49"></script>
+<script defer src="js/14-content.js?v=49"></script>
+<script defer src="js/16-en.js?v=49"></script>
+<script defer src="js/17-skins.js?v=49"></script>
+<script defer src="js/06-fishing.js?v=49"></script>
+<script defer src="js/07-render.js?v=49"></script>
+<script defer src="js/08-ui.js?v=49"></script>
+<script defer src="js/09-game.js?v=49"></script>
+<script defer src="js/10-main.js?v=49"></script>
+<script defer src="js/11-itch.js?v=49"></script>
+<script defer src="js/12-journey.js?v=49"></script>
+<script defer src="js/13-overhaul.js?v=49"></script>
+</body>
+</html>
